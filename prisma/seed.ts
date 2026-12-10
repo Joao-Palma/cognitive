@@ -11,7 +11,7 @@
 import { PrismaClient } from "@prisma/client";
 import fs from "node:fs";
 import path from "node:path";
-import { GUIDE_INDEX } from "../src/guides/index";
+import { GUIDE_INDEX, TEST_GUIDE_INDEX } from "../src/guides/index";
 
 interface SeedCourse {
   fenixId: string;
@@ -22,6 +22,8 @@ interface SeedCourse {
   semester: number | null;
   programRaw: string | null;
   topics: { order: number; title: string; titleEn?: string; weight: number; difficulty: number }[];
+  /** Testes da cadeira e os tópicos (por ordem) que saem em cada um. Opcional. */
+  tests?: { number: number; name: string; nameEn?: string; topics: number[] }[];
 }
 
 const prisma = new PrismaClient();
@@ -31,6 +33,13 @@ async function seedCourse(c: SeedCourse) {
   // Os guias estão ligados aos tópicos pela ordem: garantir que nenhum fica sem tópico
   const missing = (GUIDE_INDEX[c.acronym] ?? []).filter((o) => !c.topics.some((t) => t.order === o));
   if (missing.length) throw new Error(`${c.acronym}: há guias para tópicos inexistentes (${missing.join(", ")})`);
+  const tests = c.tests ?? [];
+  for (const t of tests) {
+    const bad = t.topics.filter((o) => !c.topics.some((tp) => tp.order === o));
+    if (bad.length) throw new Error(`${c.acronym}: o ${t.name} refere tópicos inexistentes (${bad.join(", ")})`);
+  }
+  const testGuides = (TEST_GUIDE_INDEX[c.acronym] ?? []).filter((n) => !tests.some((t) => t.number === n));
+  if (testGuides.length) throw new Error(`${c.acronym}: há guias para testes inexistentes (${testGuides.join(", ")})`);
 
   const course = await prisma.course.upsert({
     where: { fenixId: c.fenixId },
@@ -44,8 +53,18 @@ async function seedCourse(c: SeedCourse) {
       update: { title: t.title, titleEn: t.titleEn },
     });
   }
+  // Os testes vêm só do JSON: os que saíram do JSON são apagados
+  await prisma.courseTest.deleteMany({ where: { courseId: course.id, number: { notIn: tests.map((t) => t.number) } } });
+  for (const t of tests) {
+    const data = { name: t.name, nameEn: t.nameEn, topicOrders: [...t.topics].sort((a, b) => a - b) };
+    await prisma.courseTest.upsert({
+      where: { courseId_number: { courseId: course.id, number: t.number } },
+      create: { courseId: course.id, number: t.number, ...data },
+      update: data,
+    });
+  }
   const guides = GUIDE_INDEX[c.acronym]?.length ?? 0;
-  console.log(`  ✔ ${c.acronym} — ${c.name}: ${c.topics.length} tópicos, ${guides} guias interativos`);
+  console.log(`  ✔ ${c.acronym} — ${c.name}: ${c.topics.length} tópicos, ${tests.length} testes, ${guides} guias interativos`);
 }
 
 async function main() {

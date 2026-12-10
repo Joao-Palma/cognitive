@@ -8,7 +8,7 @@ export default async function Home() {
   const { t } = await getT();
   const features: [string, string, string][] = [
     ["🎯", t("Plano por exame", "A plan per exam"), t("Horas estimadas por tópico a partir dos ECTS e do programa oficial.", "Hours estimated per topic from the ECTS credits and the official syllabus.")],
-    ["🗓️", t("Ajusta-se ao teu calendário", "Fits your calendar"), t("Aulas e compromissos tiram horas; vários testes na mesma semana são conciliados.", "Classes and commitments take time away; several exams in the same week are reconciled.")],
+    ["📝", t("Guias por teste", "Guides per test"), t("Para cada teste da cadeira: a matéria que sai e como o teste costuma ser.", "For each test in a course: the topics it covers and how the test is usually laid out.")],
     ["✨", t("Guias de estudo interativos", "Interactive study guides"), t("Premium: guias por tópico com gráficos que podes mexer, além da to-do list.", "Premium: per-topic guides with graphs you can play with, on top of the to-do list.")],
   ];
   return (
@@ -16,8 +16,8 @@ export default async function Home() {
       <h1 className="text-4xl font-bold tracking-tight">{t("Sabe exatamente quando começar a estudar.", "Know exactly when to start studying.")}</h1>
       <p className="mt-4 text-lg text-slate-600">
         {t(
-          "Diz quando é o exame e até que matéria sai. A app usa o programa da cadeira no Fénix, o teu calendário e os outros testes da semana para te dizer quando começar e o que estudar em cada dia.",
-          "Tell it when the exam is and up to which topic it covers. The app uses the course syllabus from Fénix, your calendar and the week's other exams to tell you when to start and what to study each day.",
+          "Escolhe a cadeira e o teste: vês a matéria que sai, guias para cada tópico e como o teste costuma ser. Diz quando é o exame e a app diz-te quando começar e o que estudar em cada dia.",
+          "Pick a course and a test: you get the topics it covers, a guide for each one and how the test is usually laid out. Tell it when the exam is and the app tells you when to start and what to study each day.",
         )}
       </p>
       <div className="mt-8 flex justify-center gap-3">

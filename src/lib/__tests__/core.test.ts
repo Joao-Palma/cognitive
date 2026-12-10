@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { courseStudyHours, examDemand, TopicInput } from "../planner";
 import { computeCapacity, StudySettings } from "../availability";
-import { expandEvents, StoredEvent } from "../events";
 import { schedule, ScheduleExam } from "../scheduler";
 import { addDays, dayRange, diffDays, zonedToUtc } from "../dates";
 
@@ -34,46 +33,6 @@ describe("planner", () => {
     t[1].difficulty = 1;
     const d = examDemand(6, t, 2);
     expect(d[0].hours).toBeCloseTo(3 * d[1].hours);
-  });
-});
-
-describe("events", () => {
-  it("aula semanal seg/qua com um exdate em 3 semanas → 5 ocorrências", () => {
-    // 2026-11-09 é segunda-feira
-    const ev: StoredEvent = {
-      id: "e1",
-      title: "IAED",
-      start: at("2026-11-09", "09:00"),
-      end: at("2026-11-09", "10:30"),
-      allDay: false,
-      category: "aula",
-      blocksStudy: true,
-      rrule: "FREQ=WEEKLY;BYDAY=MO,WE",
-      exdates: [at("2026-11-18", "09:00").toISOString()],
-    };
-    const occ = expandEvents([ev], at("2026-11-09", "00:00"), at("2026-11-30", "00:00"), TZ);
-    expect(occ).toHaveLength(5);
-  });
-
-  it("mantém a hora local através da mudança de hora", () => {
-    const ev: StoredEvent = {
-      id: "e2",
-      title: "SO",
-      start: at("2027-03-22", "09:00"), // antes da mudança (28/03/2027)
-      end: at("2027-03-22", "10:00"),
-      allDay: false,
-      category: "aula",
-      blocksStudy: true,
-      rrule: "FREQ=WEEKLY;BYDAY=MO",
-      exdates: [],
-    };
-    const occ = expandEvents([ev], at("2027-03-20", "00:00"), at("2027-04-06", "00:00"), TZ);
-    expect(occ.map((o) => o.start.toISOString())).toEqual([
-      at("2027-03-22", "09:00").toISOString(),
-      at("2027-03-29", "09:00").toISOString(),
-      at("2027-04-05", "09:00").toISOString(),
-    ]);
-    expect(at("2027-03-29", "09:00").getUTCHours()).toBe(8); // horário de verão
   });
 });
 

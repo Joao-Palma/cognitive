@@ -27,8 +27,7 @@ export default async function GuidePage({ params }: { params: Promise<{ topicId:
   return (
     <div className="mx-auto max-w-4xl">
       <div className="flex items-center justify-between text-sm">
-        <Link href="/plan" className="text-slate-500 hover:underline">← {t("Plano", "Plan")}</Link>
-        <Link href={`/courses/${course.id}`} className="text-slate-500 hover:underline">{t(`Todos os tópicos de ${course.acronym}`, `All ${course.acronym} topics`)}</Link>
+        <Link href={`/courses/${course.id}`} className="text-slate-500 hover:underline">← {course.acronym} · {courseName(course, lang)}</Link>
       </div>
       <header className="mt-3 border-l-4 pl-3" style={{ borderLeftColor: courseColor(course.acronym) }}>
         <div className="text-sm font-medium text-slate-500">{course.acronym} · {t(`Tópico ${topic.order} de ${course.topics.length}`, `Topic ${topic.order} of ${course.topics.length}`)}</div>

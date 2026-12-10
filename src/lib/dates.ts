@@ -77,19 +77,6 @@ export function zonedToUtc(day: DayKey, hhmm: string, tz: string): Date {
   return new Date(ts);
 }
 
-/** Hora de parede local representada como se fosse UTC (para rrule "floating"). */
-export function wallAsUtc(date: Date, tz: string): Date {
-  const p = localParts(date, tz);
-  return new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second));
-}
-
-/** Inverso de wallAsUtc. */
-export function wallUtcToReal(fake: Date, tz: string): Date {
-  const day = fake.toISOString().slice(0, 10);
-  const hhmm = fake.toISOString().slice(11, 16);
-  return zonedToUtc(day, hhmm, tz);
-}
-
 export function addDays(day: DayKey, n: number): DayKey {
   const [y, m, d] = day.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);

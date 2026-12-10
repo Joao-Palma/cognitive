@@ -1,16 +1,13 @@
 /**
  * Orquestra o replaneamento de um utilizador:
- * BD → expande eventos → capacidade → scheduler → substitui as StudyTask por fazer.
+ * BD → capacidade (horas/dia menos os próprios exames) → scheduler → substitui as StudyTask por fazer.
  */
 import { prisma } from "./db";
-import { addDays, dayKeyToDbDate, dayRange, dbDateToDayKey, toDayKey, zonedToUtc, DayKey } from "./dates";
+import { dayKeyToDbDate, dayRange, dbDateToDayKey, toDayKey, DayKey } from "./dates";
 import { computeCapacity, BusyInterval, DayCapacity } from "./availability";
-import { expandEvents } from "./events";
 import { examDemand } from "./planner";
 import { schedule, ScheduleExam } from "./scheduler";
-import { toStoredEvent } from "./event-mapping";
 import { dateLocale, Lang } from "@/i18n/core";
-
 
 export interface ReplanSummary {
   moved: number;
@@ -35,20 +32,14 @@ export async function replan(userId: string, now = new Date(), lang: Lang = "pt"
   if (upcoming.length > 0) {
     const lastDay = upcoming.map((e) => toDayKey(e.datetime, tz)).sort().at(-1)!;
     const days = dayRange(today, lastDay);
-    const rangeStart = zonedToUtc(today, "00:00", tz);
-    const rangeEnd = zonedToUtc(addDays(lastDay, 1), "00:00", tz);
 
-    const stored = await prisma.calendarEvent.findMany({ where: { userId } });
-    const busy: BusyInterval[] = [
-      ...expandEvents(stored.map(toStoredEvent), rangeStart, rangeEnd, tz),
-      // os próprios exames ocupam tempo (relevante quando há dois no mesmo dia)
-      ...exams.map((e) => ({
-        start: e.datetime,
-        end: new Date(e.datetime.getTime() + e.durationMin * 60_000),
-        allDay: false,
-        blocksStudy: true,
-      })),
-    ];
+    // os próprios exames ocupam tempo (relevante quando há dois no mesmo dia)
+    const busy: BusyInterval[] = exams.map((e) => ({
+      start: e.datetime,
+      end: new Date(e.datetime.getTime() + e.durationMin * 60_000),
+      allDay: false,
+      blocksStudy: true,
+    }));
     const capacity = computeCapacity(days, busy, user);
 
     // Tarefas já feitas em dias futuros continuam a ocupar esse tempo

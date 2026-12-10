@@ -1,5 +1,5 @@
 /**
- * Eventos ocupados → horas livres para estudar em cada dia.
+ * Intervalos ocupados (os próprios exames) → horas livres para estudar em cada dia.
  */
 import { DayKey, minutesOfDay, parseHHMM, toDayKey, addDays } from "./dates";
 

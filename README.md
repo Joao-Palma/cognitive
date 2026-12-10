@@ -1,8 +1,10 @@
 # Estudo LEIC
 
 App de planeamento de estudo para a LEIC (Técnico). Indicas a data do exame e até que matéria sai. A app usa o
-programa da cadeira (importado do Fénix) e o teu calendário para dizer **quando começar a estudar** e **o que
+programa da cadeira (importado do Fénix) e as horas por dia que tens para estudar para dizer **quando começar a estudar** e **o que
 estudar em cada dia**. Vários testes na mesma semana são conciliados num único plano.
+
+Cada cadeira tem os seus **testes** (ex.: 1.º e 2.º teste). Dentro de cada teste vês a matéria que sai, o guia de cada tópico e, quando existir, um guia com a estrutura habitual do teste.
 
 ## Arranque
 
@@ -20,7 +22,7 @@ Para entrar, basta o email em `/login`, sem verificação. Fica ativo em dev, e 
 
 | Comando | O quê |
 |---|---|
-| `npm test` | Testes do núcleo (planner, recorrências, disponibilidade, scheduler, parser) |
+| `npm test` | Testes do núcleo (planner, disponibilidade, scheduler, parser) |
 | `npm run db:setup` | `docker compose up -d`, migrações e seed (Álgebra Linear) |
 | `npm run db:seed` | Só o seed. Também corre sozinho em `prisma migrate dev` (BD nova) e `prisma migrate reset` |
 | `npm run scrape` | Importa/atualiza cadeiras do Fénix (`-- --fresh` ignora a cache) |
@@ -29,12 +31,12 @@ Para entrar, basta o email em `/login`, sem verificação. Fica ativo em dev, e 
 ## Como o plano é calculado (determinístico)
 
 1. **Horas por tópico** = `ECTS × 28 h × 0,15`, repartidas por `peso × dificuldade`. Junta-se um bloco de revisão de max(2 h, 15%).
-2. **Capacidade diária** = `min(horas/dia, tempo livre na janela de estudo)`. O tempo livre já desconta os eventos do calendário (aulas recorrentes incluídas) e os próprios exames.
+2. **Capacidade diária** = `min(horas/dia, tempo livre na janela de estudo)`. A janela é fixa (09:00–23:00, por omissão) e o tempo livre só desconta os próprios exames.
 3. **Agendamento** de trás para a frente, a partir do último exame. Em cada dia, a prioridade vai para o exame mais próximo, por isso a véspera de cada teste fica para essa cadeira.
 4. Se não couber, o plano é comprimido até ao tempo livre total (`compressed`). Se mesmo assim não couber, fica `infeasible` e a app indica as horas em falta.
-5. As tarefas já feitas nunca se movem. Qualquer alteração a exames, eventos ou definições gera um replan imediato.
+5. As tarefas já feitas nunca se movem. Qualquer alteração a exames ou definições gera um replan imediato.
 
-Código: `src/lib/{planner,availability,events,scheduler,replan}.ts`.
+Código: `src/lib/{planner,availability,scheduler,replan}.ts`.
 
 ## Idiomas (PT / EN)
 
@@ -61,8 +63,12 @@ Para acrescentar uma cadeira:
 2. Regista-os em `src/guides/GuideRenderer.tsx`.
 3. Adiciona as ordens dos tópicos a `src/guides/index.ts`.
 4. Põe a cadeira e os tópicos em `prisma/seed-data/<sigla>.json`, para entrarem no seed.
+5. Define os testes no mesmo JSON, com os tópicos que saem em cada um:
+   `"tests": [{ "number": 1, "name": "1.º teste", "nameEn": "Test 1", "topics": [1, 2, 3] }]`.
+   O seed substitui os testes da cadeira pelos que estão no JSON.
+6. Se o teste tiver guia de estrutura, regista o número em `TEST_GUIDE_INDEX` (`src/guides/index.ts`).
 
-O seed falha se houver um guia para um tópico que não exista.
+O seed falha se houver um guia para um tópico ou teste que não exista, ou se um teste referir um tópico que não exista.
 
 ## Premium
 
