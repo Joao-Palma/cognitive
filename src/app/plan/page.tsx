@@ -60,7 +60,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         <p className="mt-2 text-slate-600">{t("Adiciona um exame e o plano de estudo é gerado automaticamente.", "Add an exam and your study plan is generated automatically.")}</p>
         <div className="mt-4 flex justify-center gap-2">
           <Link href="/exams/new" className="btn">+ {t("Novo exame", "New exam")}</Link>
-          <Link href="/calendar" className="btn-ghost">{t("Preencher calendário", "Fill in your calendar")}</Link>
+          <Link href="/courses" className="btn-ghost">{t("Ver cadeiras", "Browse courses")}</Link>
         </div>
       </div>
     );
@@ -98,7 +98,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 )}
               </div>
               {e.status === "infeasible" && (
-                <div className="mt-1 text-xs text-red-700">{t(`Faltam ${hours(e.missingHours, lang)}. Aumenta as horas/dia ou liberta o calendário.`, `${hours(e.missingHours, lang)} missing. Increase your hours/day or free up your calendar.`)}</div>
+                <div className="mt-1 text-xs text-red-700">{t(`Faltam ${hours(e.missingHours, lang)}. Aumenta as horas/dia nas Definições.`, `${hours(e.missingHours, lang)} missing. Increase your hours/day in Settings.`)}</div>
               )}
               {e.status === "compressed" && (
                 <div className="mt-1 text-xs text-amber-700">{t("Alguns dias passam o teu limite diário para caber tudo.", "Some days go over your daily limit to fit everything in.")}</div>

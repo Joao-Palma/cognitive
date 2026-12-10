@@ -26,7 +26,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               {userId && (
                 <>
                   <Link href="/plan" className="hover:underline">{t("Plano", "Plan")}</Link>
-                  <Link href="/calendar" className="hover:underline">{t("Calendário", "Calendar")}</Link>
                   <Link href="/exams/new" className="hover:underline">{t("Novo exame", "New exam")}</Link>
                   <Link href="/courses" className="hover:underline">{t("Cadeiras", "Courses")}</Link>
                   <Link href="/settings" className="hover:underline">{t("Definições", "Settings")}</Link>

@@ -21,7 +21,21 @@ model Course {
   programRaw    String?
   lastScrapedAt DateTime?
   topics        Topic[]
+  tests         CourseTest[]
   exams         Exam[]
+}
+
+/** Um teste/exame da cadeira (ex.: 1.º teste) e os tópicos que saem nele. */
+model CourseTest {
+  id          String @id @default(cuid())
+  courseId    String
+  course      Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  number      Int // 1, 2, … (ordem no semestre)
+  name        String // "1.º teste"
+  nameEn      String?
+  topicOrders Int[] // Topic.order dos tópicos que saem
+
+  @@unique([courseId, number])
 }
 
 model Topic {
@@ -63,10 +77,9 @@ model User {
   accounts         Account[]
   sessions         Session[]
   exams            Exam[]
-  events           CalendarEvent[]
 }
 
-// ---------- Exames, calendário e plano ----------
+// ---------- Exames e plano ----------
 
 model Exam {
   id             String      @id @default(cuid())
@@ -81,20 +94,6 @@ model Exam {
   status         String      @default("ok") // ok | compressed | infeasible
   missingHours   Float       @default(0)
   tasks          StudyTask[]
-}
-
-model CalendarEvent {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title       String
-  start       DateTime
-  end         DateTime
-  allDay      Boolean  @default(false)
-  category    String   @default("outro") // aula | pessoal | trabalho | outro
-  blocksStudy Boolean  @default(true)
-  rrule       String? // ex: FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270131T235959Z
-  exdates     String   @default("[]") // JSON array de ISO datetimes (texto, compatível com qualquer BD)
 }
 
 model StudyTask {
